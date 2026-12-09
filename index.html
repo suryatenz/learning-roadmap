@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning roadmap</title>
+<meta name="claude:search" content="A personal learning roadmap for data and AI job preparation, shown as a vertical flow of twelve topics from Python to ML system design, with problem solving, projects and interview prep running alongside. Clicking or hovering a topic opens a panel of subtopics, teachers, notes and videos, and each topic can be marked not started, in progress or done. Includes recommended YouTube videos per subtopic. Plain white study tracker, like a syllabus checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, calm study sheet; white, black ink, one blue for "now".
+   IDEA: a syllabus timeline you tick off, with three side lanes that never end.
+   PICTURE: the flow itself, a spine of 12 stops with a slow-moving line up to where you are.
+   COLOUR and TYPE: white, near-black, grey rules, blue #1d4ed8 accent, green for done. Inter.
+   LAYOUT: flow left, detail panel right (sticky); below 860px the panel becomes a bottom sheet. */
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mut:#6b6f76;--rule:#e6e7ea;--soft:#f6f7f8;--blue:#1d4ed8;--green:#15803d;--dsa:#9333ea;--proj:#ea580c;--beh:#0891b2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:0}
+h3{font-size:13px;color:var(--mut);font-weight:600;margin:18px 0 6px}
+a{color:var(--blue)}
+button,input,textarea,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:20px}
+.sub{color:var(--mut);margin:0}
+.prog{min-width:240px;flex:0 1 320px}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .6s}
+.prog b{font-size:24px}
+.state{font-size:13px;color:var(--mut);margin-top:4px;min-height:1.2em}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 4px}
+.lane{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;min-height:56px}
+.lane:hover,.lane.sel{border-color:var(--ink)}
+.lane .sw{width:4px;align-self:stretch;border-radius:2px;flex:none}
+.lane small{display:block;color:var(--mut);font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;margin-top:20px;align-items:start}
+.flow{position:relative;padding-left:64px}
+.rails{position:absolute;left:0;top:8px;bottom:8px;width:24px;display:flex;gap:4px}
+.rails span{flex:1;border-radius:2px;opacity:.35}
+.spine{position:absolute;left:47px;top:22px;bottom:22px;width:2px;background:var(--rule)}
+.spine i{position:absolute;left:0;top:0;width:2px;height:0;background:repeating-linear-gradient(180deg,var(--blue) 0 8px,transparent 8px 14px);background-size:2px 14px;animation:run 1.2s linear infinite;transition:height .8s}
+@keyframes run{to{background-position:0 14px}}
+.node{position:relative;display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:12px 14px;margin:0 0 6px;color:inherit;opacity:0;transform:translateY(6px);animation:in .4s ease forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.node:hover,.node.sel{background:var(--soft);border-color:var(--rule)}
+.dot{position:absolute;left:-26px;top:16px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #c9ccd1;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mut)}
+.node[data-s=prog] .dot{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 4px #dbe5fb}
+.node[data-s=done] .dot{background:var(--green);border-color:var(--green);color:#fff}
+.num{font-size:13px;color:var(--mut);width:22px;flex:none;padding-top:2px}
+.nt{font-weight:600;font-size:17px}
+.meta{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px}
+.tag{font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.node[data-s=prog] .tag{background:#dbe5fb;color:var(--blue)}
+.node[data-s=done] .tag{background:#dcf2e3;color:var(--green)}
+.panel{position:sticky;top:16px;border:1px solid var(--rule);border-radius:14px;padding:20px;max-height:calc(100vh - 32px);overflow:auto;background:#fff}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.x{border:0;background:none;font-size:22px;line-height:1;width:44px;height:44px;margin:-10px -10px 0 0;color:var(--mut)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-top:14px}
+.seg button{flex:1;border:0;background:#fff;min-height:44px;font-size:14px;border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+ul.subs{margin:0;padding-left:18px;font-size:15px}
+ul.subs li{margin:2px 0}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--rule);padding:10px 0;display:flex;gap:8px;align-items:start}
+.list li:first-child{border-top:0}
+.list .b{flex:1;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.list small{display:block;color:var(--mut);font-size:13px;white-space:normal}
+.del{border:0;background:none;color:var(--mut);font-size:13px;min-height:32px;padding:0 4px}
+.del.sure{color:#b91c1c;font-weight:600}
+.empty{color:var(--mut);font-size:14px;margin:0}
+.teach a{display:inline-block;margin:0 10px 6px 0;font-size:15px}
+.adds{display:flex;gap:8px;margin-top:18px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;font-size:15px}
+.btn.g{background:#fff;color:var(--ink);border-color:var(--rule)}
+form{display:grid;gap:8px;margin-top:12px;padding:14px;background:var(--soft);border-radius:10px}
+form[hidden]{display:none}
+label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+input,textarea,select{border:1px solid #d4d6da;border-radius:8px;padding:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+.err{color:#b91c1c;font-size:13px;min-height:1em;margin:0}
+.ro .edit{display:none}
+.lock{margin-top:8px;border:1px solid var(--rule);background:#fff;border-radius:8px;min-height:36px;padding:0 12px;font-size:14px;color:var(--mut)}
+.scrim{display:none}
+@media(max-width:860px){
+ .main{grid-template-columns:minmax(0,1fr)}
+ .panel{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:78vh;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.12);z-index:5;transform:translateY(105%);transition:transform .25s}
+ .panel.open{transform:none}
+ .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.2);z-index:4}
+}
+@media(max-width:600px){h1{font-size:28px}.lanes{grid-template-columns:minmax(0,1fr)}.flow{padding-left:52px}.spine{left:35px}.dot{left:-26px}.rails{width:18px}}
+@media(prefers-reduced-motion:reduce){.spine i,.node{animation:none;opacity:1;transform:none}.panel,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+ <header class="top">
+  <div>
+   <h1>Road to data and AI jobs</h1>
+   <p class="sub">Twelve topics in order. When one is done, move to the next. Problem solving, projects and interview prep run alongside the whole way.</p>
+  </div>
+  <div class="prog">
+   <div><b id="pcount">0 of 12</b> <span class="sub">topics done</span></div>
+   <div class="bar"><i id="pbar"></i></div>
+   <div class="state" id="state">Loading saved progress…</div>
+   <button class="lock" id="lock" type="button">Unlock editing</button>
+   <form id="funlock" hidden><label>Edit passcode<input id="pass" type="password" autocomplete="current-password"></label><p class="err" id="perr"></p><div style="display:flex;gap:8px"><button class="btn">Unlock</button><button type="button" class="btn g" id="ucancel">Cancel</button></div></form>
+  </div>
+ </header>
+ <div class="lanes" id="lanes"></div>
+ <div class="main">
+  <div class="flow" id="flow">
+   <div class="rails"><span style="background:var(--dsa)"></span><span style="background:var(--proj)"></span><span style="background:var(--beh)"></span></div>
+   <div class="spine"><i id="run"></i></div>
+   <div id="nodes"></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+ </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<script>
+{
+const yt=h=>'https://www.youtube.com/@'+h, ys=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+const T={
+ krish:['Krish Naik',yt('krishnaik06')],corey:['Corey Schafer',yt('coreyms')],fcc:['freeCodeCamp',yt('freecodecamp')],
+ alex:['Alex The Analyst',yt('AlexTheAnalyst')],baraa:['Data with Baraa',ys('Data with Baraa SQL data warehouse')],kahan:['Kahan Data Solutions (dbt)',ys('Kahan Data Solutions dbt')],
+ galli:['Keith Galli',yt('KeithGalli')],stat:['StatQuest',yt('statquest')],emma:['Emma Ding (product sense)',ys('Emma Ding data science interview product sense')],
+ cube:['Guy in a Cube',yt('GuyInACube')],leila:['Leila Gharani',yt('LeilaGharani')],cb:['Codebasics',yt('codebasics')],
+ ng:['DeepLearning.AI',yt('Deeplearningai')],campus:['CampusX',ys('CampusX 100 days of machine learning')],nana:['TechWorld with Nana',yt('TechWorldwithNana')],
+ b3:['3Blue1Brown',yt('3blue1brown')],karp:['Andrej Karpathy',yt('AndrejKarpathy')],dave:['Dave Ebbelaar',yt('daveebbelaar')],
+ nate:['Nate Herk (n8n)',ys('Nate Herk n8n')],neet:['NeetCode',yt('NeetCode')],exp:['Exponent',yt('tryexponent')],sipe:['Jeff H Sipe',ys('Jeff H Sipe behavioral interview')]
+};
+const TOPICS=[
+ ['py','Python + Git',['Data types and collections','Functions, scope, closures','Comprehensions and generators','OOP basics','Errors and exceptions','Modules, venv, pip','Files and JSON','Type hints and pytest','Git: commit, branch, merge','GitHub pull requests'],['corey','krish','fcc']],
+ ['sql','SQL + data warehouse + dbt',['SELECT, WHERE, GROUP BY','Joins','Subqueries and CTEs','Window functions','Indexes and query plans (the why)','Keys and normalization','Star schema: facts and dimensions','Postgres hands-on','dbt models, tests, sources','Snowflake or BigQuery basics'],['alex','baraa','kahan','krish']],
+ ['pandas','Pandas & EDA',['NumPy arrays and vectorization','Series and DataFrame','loc and iloc','Cleaning: nulls, dupes, types','groupby, merge, pivot','Time series basics','Matplotlib and Seaborn','EDA workflow and storytelling'],['galli','corey','krish']],
+ ['stats','Stats + A/B testing + product sense',['Descriptive stats and distributions','Probability and Bayes','Sampling and CLT','Confidence intervals','Hypothesis tests and p-values','A/B test design: power, sample size','Regression basics','Metrics: funnels, retention, DAU'],['stat','emma','krish']],
+ ['bi','Power BI + Excel',['Excel lookups (XLOOKUP)','Pivot tables','Power Query','Data model and relationships','DAX measures','Dashboard design','Publish and share'],['cube','leila','alex','cb']],
+ ['ml','Classical ML',['ML workflow, train/test split','Linear and logistic regression','Trees and random forest','Gradient boosting (XGBoost)','Clustering and PCA','Feature engineering','Metrics and cross-validation','Bias, variance, regularization','scikit-learn pipelines'],['stat','krish','ng','campus']],
+ ['deploy','Deploy (FastAPI + Docker)',['REST basics','FastAPI endpoints and Pydantic','Saving and loading models','Docker images and containers','docker compose','Env vars and config','Deploy to a cloud host','CI with GitHub Actions'],['nana','krish','fcc']],
+ ['dl','Deep learning (light)',['Neural nets and backprop','PyTorch tensors and training loop','CNN basics','Embeddings','Transformers intuition'],['b3','karp','krish']],
+ ['llm','LLM APIs',['Tokens, context, pricing','Prompting','Structured output (JSON)','Tool / function calling','Streaming','OpenAI and Anthropic SDKs','Hugging Face basics','Cost and latency'],['krish','ng','dave']],
+ ['rag','RAG + evals',['Chunking','Embeddings and vector DBs','Retrieval and reranking','Hybrid search','LangChain / LlamaIndex','Evals: faithfulness, relevance','LLM as judge','Guardrails'],['krish','dave','ng']],
+ ['agents','Agents + automation tools',['Agent loop and tool use','LangGraph','Memory and state','MCP servers and clients','n8n workflows','Zapier / Make','Webhooks and APIs','Human in the loop'],['krish','nate','dave']],
+ ['cloud','Cloud + MLOps + ML system design',['AWS basics: S3, EC2, Lambda','Managed AI: SageMaker, Bedrock','MLflow tracking','Monitoring and drift','CI/CD for ML','ML system design framework'],['krish','nana','exp']]
+];
+const LANES=[
+ ['dsa','DSA / problem solving','var(--dsa)',['Arrays and hashing','Two pointers','Sliding window','Stack','Binary search','Linked list','Trees','Graphs','Heaps','DP basics','SQL puzzles (LeetCode, StrataScratch)'],['neet','fcc']],
+ ['proj','Projects','var(--proj)',['SQL + dbt analytics pipeline','Power BI dashboard','ML model served with FastAPI + Docker','RAG app with evals','n8n / MCP agent automation','Personal learning dashboard (reads this roadmap)'],['krish','cb']],
+ ['beh','Behavioral prep','var(--beh)',['Tell me about yourself','STAR stories bank','Project deep dives','Resume bullets with impact','Mock interviews','LinkedIn and networking'],['exp','sipe']]
+];
+const W=id=>'https://www.youtube.com/watch?v='+id,PL=id=>'https://www.youtube.com/playlist?list='+id;
+const REC={
+ py:[['Full course','Complete Python guide + 500 interview questions',W('YT3GoxjXhIc'),'Krish Naik'],['OOP basics','Python OOP 1: Classes and instances',W('ZDa-Z5JzLYM'),'Corey Schafer'],['OOP basics','Python OOP playlist (6 videos)',PL('PL-osiE80TeTsqhIuOqKhwlXsIBIdSeYtc'),'Corey Schafer'],['Functions, scope, closures','Python decorators tutorial',W('nYDKH9fvlBY'),''],['Comprehensions and generators','Generators and iterators in Python',W('Zt2P4yf8Nks'),''],['Git: commit, branch, merge','Git and GitHub for beginners, crash course',W('RGOj5yH7evk'),'freeCodeCamp']],
+ sql:[['Full course','Learn SQL beginner to advanced in under 4 hours',W('OT1RErkfLNQ'),'Alex The Analyst'],['Full course','SQL full course for beginners (30 hours)',W('SSKVgrwhzus'),'Data with Baraa'],['Joins','Joins and window functions (RANK, LEAD/LAG)',W('sEN_rPii15s'),''],['Window functions','SQL window functions you must know',W('5EUaRlmyoD8'),''],['Subqueries and CTEs','Advanced SQL full course',W('D2xUEYR-GIY'),''],['Star schema: facts and dimensions','Star and snowflake schema in a data warehouse',W('VOJ54hu2e2Q'),''],['dbt models, tests, sources','dbt crash course for beginners (dbt Core)',W('toSAAgLUHuk'),''],['dbt models, tests, sources','Master ELT with dbt and Postgres in 1 hour',W('pvvTzQatxFA'),'']],
+ pandas:[['Full course','Complete Python Pandas data science tutorial',W('2uvysYbKdjM'),'Keith Galli'],['groupby, merge, pivot','Solving 100 Pandas problems, easy to hard',W('i7v2m-ebXB4'),'Keith Galli'],['Cleaning: nulls, dupes, types','Solving real world data science tasks with Pandas',W('eMOA1pPVUc4'),'Keith Galli'],['EDA workflow and storytelling','Exploratory data analysis in Python using pandas',W('9m4n2xVzk9o'),'']],
+ stats:[['Full course','Complete statistics guide with interview questions',W('vIrUK7XYgdo'),'Krish Naik'],['Probability and Bayes','Conditional probabilities, clearly explained',W('_IgyaD7vOOA'),'StatQuest'],['Probability and Bayes',"Bayes' theorem, clearly explained",W('9wCnvr7Xw4E'),'StatQuest'],['Confidence intervals','Confidence intervals, clearly explained',W('TqOeMYtOc1w'),'StatQuest'],['Hypothesis tests and p-values','p-values: what they are and how to interpret them',W('vemZtEM63GY'),'StatQuest'],['A/B test design: power, sample size','Statistical power, clearly explained',W('Rsc5znwR5FA'),'StatQuest'],['A/B test design: power, sample size','Crack A/B testing problems for DS interviews',W('X8u6kr4fxXc'),''],['A/B test design: power, sample size','Sample size estimation in A/B testing',W('FKPec6RoJOg'),''],['Metrics: funnels, retention, DAU','Metric, business case and product sense problems',W('nPJKFWMiIC8'),''],['Metrics: funnels, retention, DAU','Learn product sense in 9 minutes',W('MtZTf-2JH2g'),'']],
+ bi:[['Full course','Power BI full data analyst course with project',W('yinVakkgSp8'),'Alex The Analyst'],['Full course','Learn Power BI in under 3 hours',W('I0vQ_VLZTWg'),''],['DAX measures','Power BI DAX tutorial, beginner to advanced',W('4rC9Ow76n0U'),''],['Power Query','How Power Query will change the way you use Excel',W('6lBqYInBldk'),'Leila Gharani'],['Excel lookups (XLOOKUP)','XLOOKUP with PivotTables, linking tables',W('66EALLnCkcs'),'']],
+ ml:[['Full course','Complete machine learning in 6 hours',W('JxgmHe2NyeY'),'Krish Naik'],['ML workflow, train/test split','A gentle introduction to machine learning',W('Gv9_4yMHFhI'),'StatQuest'],['Linear and logistic regression','Logistic regression',W('yIYKR4sgzI8'),'StatQuest'],['Gradient boosting (XGBoost)','XGBoost part 1: regression',W('OtD8wVaFm6E'),'StatQuest'],['Clustering and PCA','PCA, step by step',W('FgakZw6K1QQ'),'StatQuest'],['Clustering and PCA','K-means clustering',W('4b5d3muPQmA'),'StatQuest'],['Bias, variance, regularization','ML fundamentals: bias and variance',W('EuBBz3bI-aA'),'StatQuest']],
+ deploy:[['FastAPI endpoints and Pydantic','FastAPI course for beginners',W('tLKKmouUams'),''],['Docker images and containers','Docker crash course for absolute beginners',W('pg19Z8LL06w'),'TechWorld with Nana'],['CI with GitHub Actions','GitHub Actions tutorial: CI/CD pipeline with Docker',W('R8_veQiYBjI'),'TechWorld with Nana'],['Deploy to a cloud host','End to end ML project with Docker, GitHub Actions and deployment',W('MJ1vWb1rGwM'),'Krish Naik']],
+ dl:[['Neural nets and backprop','But what is a neural network?',W('aircAruvnKk'),'3Blue1Brown'],['Neural nets and backprop','Backpropagation calculus',W('tIeHLnjs5U8'),'3Blue1Brown'],['Neural nets and backprop','Building micrograd: intro to neural nets and backprop',W('VMj-3S1tku0'),'Andrej Karpathy'],['PyTorch tensors and training loop','Learn PyTorch for deep learning in a day',W('Z_ikDlimN6A'),''],['Transformers intuition','Visualizing transformers and attention',W('KJtZARuO3JY'),'3Blue1Brown']],
+ llm:[['Tokens, context, pricing','Intro to large language models',W('zjkBMFhNj_g'),'Andrej Karpathy'],['Full course','Generative AI crash course with LangChain (Hindi)',W('7qqGnuRrWxg'),'Krish Naik'],['Structured output (JSON)','OpenAI structured output: all you need to know',W('fuMKrKlaku4'),''],['Tool / function calling','Python + AI: function calling and structured outputs',W('4rFVLMBwjGY'),'']],
+ rag:[['Full course','Complete RAG crash course with LangChain in 2 hours',W('o126p1QN_RI'),'Krish Naik'],['Full course','Complete RAG playlist',PL('PLZoTAELRMXVM8Pf4U67L4UuDRgV4TNX9D'),'Krish Naik'],['Chunking','Chunking strategies for production RAG',W('p9epwXquurg'),''],['Embeddings and vector DBs','Embeddings and vector databases for RAG',W('zhv8wuPSWHw'),''],['Evals: faithfulness, relevance','Evaluate your RAG pipeline with RAGAS, end to end',W('SjwTae-dLrw'),''],['LLM as judge','How to align your LLM judge',W('AMCmhRoKnSk'),'']],
+ agents:[['Full course','Complete agentic AI course: LangChain, LangGraph, RAG, evals',W('rV3HJ4LEZ7k'),'Krish Naik'],['LangGraph','Complete LangGraph course for beginners',W('pdeJgUolRk0'),''],['MCP servers and clients','MCP crash course, explained simply',W('JJK_XtQpd1g'),''],['MCP servers and clients','Build your own MCP server (Python)',W('ZxIbBwlmcx0'),''],['n8n workflows','Build AI agents with n8n, beginner guide',W('7BaU1Csbt0U'),'Nate Herk']],
+ cloud:[['AWS basics: S3, EC2, Lambda','AWS Cloud Practitioner full course',W('SOTamWNgDKc'),'freeCodeCamp'],['MLflow tracking','MLflow full course: tracking and deployment',W('_Ox2Ft0xumE'),''],['CI/CD for ML','End to end MLOps project with deployment',W('pxk1Fr33-L4'),''],['ML system design framework','ML system design mock: ETA system for maps',W('l-2m6YXlEjM'),'Exponent'],['ML system design framework','Netflix ML question: predict watch times',W('BWlmFQ02DIU'),'Exponent']],
+ dsa:[['Full course','NeetCode Blind 75 playlist',PL('PL2jJagmWP7hz5x_2ykNLhKkXyiO04fwip'),'NeetCode'],['Arrays and hashing','Solving all arrays and hashmap problems',W('JlbhUhTec-s'),''],['Two pointers','Solving all two pointer problems',W('6lX7x1RcLvg'),''],['Sliding window','Solving all sliding window (Blind 75)',W('Mf9C6vDxhzk'),'']],
+ proj:[['ML model served with FastAPI + Docker','End to end ML project with deployment, part 1',W('Rv6UFGNmNZg'),'Krish Naik'],['SQL + dbt analytics pipeline','SQL data analyst portfolio project',W('2jGhQpbzHes'),''],['Power BI dashboard','Full Power BI guided project',W('pixlHHe_lNQ'),'']],
+ beh:[['Tell me about yourself','Master the tell me about yourself question',W('tfyOz1kYJHY'),''],['STAR stories bank','STAR interview method explained',W('dWK26jZgsM8'),''],['STAR stories bank','15 behavioral interview questions and answers',W('s5dFyZOoHns'),'']]
+};
+const ALL={};TOPICS.forEach((t,i)=>ALL[t[0]]={id:t[0],n:i+1,title:t[1],subs:t[2],teach:t[3],lane:false});
+LANES.forEach(l=>ALL[l[0]]={id:l[0],title:l[1],col:l[2],subs:l[3],teach:l[4],lane:true});
+const SL={not:'Not started',prog:'In progress',done:'Done'};
+const S={};let db=null,ro=false,sel=null,pinned=false,mode=null,loaded=false;
+const st=id=>S[id]||{status:'not',notes:[],videos:[]};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const fmt=d=>{if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length===3?new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const $=id=>document.getElementById(id);
+
+function renderFlow(){
+ $('nodes').innerHTML=TOPICS.map((t,i)=>{const s=st(t[0]);return `<button class="node${sel===t[0]?' sel':''}" data-id="${t[0]}" data-s="${esc(s.status)}" style="animation-delay:${i*45}ms"><span class="dot">${s.status==='done'?'✓':i+1}</span><span><span class="nt">${esc(t[1])}</span><span class="meta"><span class="tag">${esc(SL[s.status]||SL.not)}</span><span>${(s.notes||[]).length} notes</span><span>${(s.videos||[]).length} videos</span></span></span></button>`}).join('');
+ $('lanes').innerHTML=LANES.map(l=>{const s=st(l[0]);return `<button class="lane${sel===l[0]?' sel':''}" data-id="${l[0]}"><span class="sw" style="background:${l[2]}"></span><span><b>${esc(l[1])}</b><small>Runs alongside · ${(s.notes||[]).length} notes · ${(s.videos||[]).length} videos</small></span></button>`}).join('');
+ const done=TOPICS.filter(t=>st(t[0]).status==='done').length;
+ $('pcount').textContent=done+' of 12';$('pbar').style.width=(done/12*100)+'%';
+ let last=-1;TOPICS.forEach((t,i)=>{if(st(t[0]).status!=='not')last=i});
+ requestAnimationFrame(()=>{const n=$('nodes').children[Math.max(last,0)];$('run').style.height=last<0?'0px':(n.offsetTop+n.offsetHeight/2-14)+'px'});
+}
+function renderPanel(){
+ const p=$('panel');
+ if(!sel){p.innerHTML=`<h2>Pick a topic</h2><p class="sub" style="margin-top:8px">Hover or tap any topic to see its subtopics, teachers, your notes and the videos you learned from. Click to keep it open while you add things.</p><h3>Current</h3><p class="empty">${esc((TOPICS.find(t=>st(t[0]).status==='prog')||[])[1]||'Nothing in progress yet')}</p>`;return}
+ const t=ALL[sel],s=st(sel);
+ p.innerHTML=`<div class="ph"><div><div class="sub" style="font-size:13px">${t.lane?'Side lane, runs the whole way':'Topic '+t.n+' of 12'}</div><h2>${esc(t.title)}</h2></div><button class="x" data-act="close" aria-label="Close">×</button></div>
+ ${t.lane?'':`<div class="seg edit" role="group" aria-label="Status">${Object.keys(SL).map(k=>`<button data-act="status" data-v="${k}" aria-pressed="${s.status===k}">${SL[k]}</button>`).join('')}</div>`}
+ ${ro&&!t.lane?`<p class="sub" style="margin-top:10px">Status: ${esc(SL[s.status])}</p>`:''}
+ <h3>${t.lane?'Covers':'Subtopics'}</h3><ul class="subs">${t.subs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3>Teachers</h3><div class="teach">${t.teach.map(k=>`<a href="${T[k][1]}" target="_blank" rel="noopener">${esc(T[k][0])}</a>`).join('')}</div>
+ <h3>Recommended videos</h3>${(REC[sel]||[]).length?`<ul class="list rec">${REC[sel].map(r=>`<li><div class="b"><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a><small>${esc(r[0])}${r[3]?' · '+esc(r[3]):''}</small></div></li>`).join('')}</ul>`:'<p class="empty">None yet.</p>'}
+ <h3>Videos I learned from (${(s.videos||[]).length})</h3>${(s.videos||[]).length?`<ul class="list">${s.videos.map(v=>{const u=safeUrl(v.url);return `<li><div class="b">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v.title||u)}</a>`:esc(v.title)}<small>${esc(v.teacher||'')}${v.teacher&&v.date?' · ':''}${esc(fmt(v.date))}</small></div><button class="del edit" data-act="del" data-k="videos" data-i="${esc(v.id)}">Remove</button></li>`}).join('')}</ul>`:'<p class="empty">No videos yet.</p>'}
+ <h3>Notes (${(s.notes||[]).length})</h3>${(s.notes||[]).length?`<ul class="list">${s.notes.slice().reverse().map(n=>`<li><div class="b">${esc(n.text)}<small>${esc(fmt(n.date))}${n.source?' · '+esc(n.source):''}</small></div><button class="del edit" data-act="del" data-k="notes" data-i="${esc(n.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="empty">No notes yet.</p>'}
+ <div class="adds edit"><button class="btn" data-act="mode" data-v="note">Add note</button><button class="btn g" data-act="mode" data-v="video">Add video</button></div>
+ <form id="fnote" class="edit" ${mode==='note'?'':'hidden'}><label>Note<textarea name="text" required placeholder="What I learned, and why it works"></textarea></label><label>Source<select name="source"><option>My own</option><option>From a video</option><option>From a chat with Claude</option><option>From an upload</option></select></label><p class="err"></p><div style="display:flex;gap:8px"><button class="btn">Save note</button><button type="button" class="btn g" data-act="mode" data-v="">Cancel</button></div></form>
+ <form id="fvideo" class="edit" ${mode==='video'?'':'hidden'}><label>Title<input name="title" required placeholder="Window functions explained"></label><label>Link<input name="url" type="url" required placeholder="https://www.youtube.com/watch?v=…"></label><label>Teacher<input name="teacher" list="tl" placeholder="Krish Naik"></label><datalist id="tl">${Object.values(T).map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist><p class="err"></p><div style="display:flex;gap:8px"><button class="btn">Save video</button><button type="button" class="btn g" data-act="mode" data-v="">Cancel</button></div></form>`;
+ if(mode){const f=$(mode==='note'?'fnote':'fvideo');f&&f.querySelector('textarea,input').focus()}
+}
+function render(){renderFlow();renderPanel();document.getElementById('app').classList.toggle('ro',ro);$('panel').classList.toggle('open',!!sel&&pinned);$('scrim').classList.toggle('open',!!sel&&pinned&&matchMedia('(max-width:860px)').matches)}
+
+let KEY='';try{KEY=localStorage.getItem('rm-key')||''}catch(e){}
+ro=!KEY;
+const q={};
+function save(id,next){
+ if(ro){setState('Unlock editing to save.');return false}
+ const prev=S[id];S[id]=next;render();
+ q[id]=(q[id]||Promise.resolve()).then(async()=>{
+  try{const r=await fetch('/api/topic',{method:'POST',headers:{'content-type':'application/json','x-edit-key':KEY},body:JSON.stringify({id,state:next})});
+   if(r.status===401){lockUp('Passcode no longer works. Unlock again.');S[id]=prev;render();return}
+   if(!r.ok)throw 0;setState('Saved')}
+  catch(e){setState('Could not save. Check your connection and try again.');S[id]=prev;render()}
+ });return true;
+}
+function lockUp(msg){KEY='';ro=true;setTimeout(()=>syncLock());try{localStorage.removeItem('rm-key')}catch(e){}setState(msg);render()}
+function setState(t){$('state').textContent=t}
+
+function open(id,pin){if(sel===id&&pinned&&!pin)return;if(pinned&&!pin)return;if(sel!==id)mode=null;sel=id;if(pin)pinned=true;render()}
+let ht=null;
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.node,.lane');if(!b||pinned||matchMedia('(hover:none)').matches)return;clearTimeout(ht);ht=setTimeout(()=>open(b.dataset.id,false),120)});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.node,.lane');if(b){if(sel===b.dataset.id&&pinned){pinned=false;sel=null;mode=null;render()}else{pinned=false;open(b.dataset.id,true)}return}
+ if(e.target.id==='scrim'){pinned=false;sel=null;mode=null;render();return}
+ const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,s=st(sel);
+ if(act==='close'){pinned=false;sel=null;mode=null;render()}
+ else if(act==='status')save(sel,{...s,status:a.dataset.v,notes:s.notes||[],videos:s.videos||[]});
+ else if(act==='mode'){mode=a.dataset.v||null;pinned=true;renderPanel()}
+ else if(act==='del'){if(!a.classList.contains('sure')){a.classList.add('sure');a.textContent='Tap again to remove';setTimeout(()=>{if(a.isConnected){a.classList.remove('sure');a.textContent='Remove'}},3000);return}
+  const k=a.dataset.k;save(sel,{...s,notes:s.notes||[],videos:s.videos||[],[k]:(s[k]||[]).filter(x=>x.id!==a.dataset.i)})}
+});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(e.target.id==='funlock'){const k=$('pass').value;$('perr').textContent='';
+  try{const r=await fetch('/api/topic',{method:'POST',headers:{'content-type':'application/json','x-edit-key':k},body:JSON.stringify({check:true})});
+   if(r.ok){KEY=k;ro=false;try{localStorage.setItem('rm-key',k)}catch(x){}$('funlock').hidden=true;$('pass').value='';setState('Editing unlocked');syncLock();render()}else $('perr').textContent='Wrong passcode.'}
+  catch(x){$('perr').textContent='Could not check right now.'}return}const f=e.target,fd=new FormData(f),s=st(sel),err=f.querySelector('.err');const nid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const base={status:s.status||'not',notes:s.notes||[],videos:s.videos||[]};
+ if(f.id==='fnote'){const text=String(fd.get('text')||'').trim();if(!text){err.textContent='Write something first.';return}
+  mode=null;save(sel,{...base,notes:[...base.notes,{id:nid,text,source:fd.get('source'),date:today()}]})}
+ else{const url=String(fd.get('url')||'').trim();if(!safeUrl(url)){err.textContent='Use a full link that starts with https://';return}
+  mode=null;save(sel,{...base,videos:[...base.videos,{id:nid,title:String(fd.get('title')||'').trim(),url,teacher:String(fd.get('teacher')||'').trim(),date:today()}]})}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){pinned=false;sel=null;mode=null;render()}});
+window.addEventListener('resize',()=>renderFlow());
+
+render();
+function apply(d){const t=(d&&d.topics)||{};for(const id in t){const v=t[id];if(v&&ALL[id])S[id]={status:SL[v.status]?v.status:'not',notes:Array.isArray(v.notes)?v.notes:[],videos:Array.isArray(v.videos)?v.videos:[]}}}
+async function pull(first){
+ try{const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw 0;apply(await r.json());loaded=true;if(first)setState(ro?'View only':'Editing unlocked');if(mode)renderFlow();else render()}
+ catch(e){if(first)setState('Saved progress can’t be reached right now. Showing the plan.')}
+}
+pull(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!mode)pull(false)});
+$('lock').addEventListener('click',()=>{if(!ro){lockUp('View only');$('lock').textContent='Unlock editing';return}$('funlock').hidden=false;$('pass').focus()});
+$('ucancel').addEventListener('click',()=>{$('funlock').hidden=true});
+function syncLock(){$('lock').textContent=ro?'Unlock editing':'Lock'}
+syncLock();
+}
+</script>
+</body>
+</html>
