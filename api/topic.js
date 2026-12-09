@@ -10,7 +10,7 @@ const https = v => /^https:\/\//i.test(String(v || '')) ? str(v, 2000) : '';
 function clean(s) {
   const status = ['not', 'prog', 'done'].includes(s?.status) ? s.status : 'not';
   const notes = (Array.isArray(s?.notes) ? s.notes : []).slice(0, 500).map(n => ({ id: str(n.id, 40), text: str(n.text, 8000), source: str(n.source, 60), date: date(n.date) })).filter(n => n.id && n.text);
-  const videos = (Array.isArray(s?.videos) ? s.videos : []).slice(0, 500).map(v => ({ id: str(v.id, 40), title: str(v.title, 300), url: https(v.url), teacher: str(v.teacher, 120), date: date(v.date) })).filter(v => v.id && v.url);
+  const videos = (Array.isArray(s?.videos) ? s.videos : []).slice(0, 500).map(v => ({ id: str(v.id, 40), title: str(v.title, 300), url: https(v.url), teacher: str(v.teacher, 120), date: date(v.date), completedAt: date(v.completedAt) || undefined })).filter(v => v.id && v.url);
   return { status, notes, videos, updatedAt: new Date().toISOString() };
 }
 export default async function handler(req, res) {
