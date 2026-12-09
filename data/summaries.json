@@ -1,0 +1,4 @@
+{
+  "_about": "Daily summaries Claude writes from chats with Surya. Keys are dates (YYYY-MM-DD). Shown on /today.",
+  "2026-12-09": "Planning day. Picked three target roles (Data Analyst, Data Scientist / ML Engineer, AI Automation Engineer), researched which skills entry-level postings ask for most, and locked a 12-step topic order from Python + Git to ML system design, with problem solving, projects and interview prep running alongside. Built and deployed this roadmap site, then added the daily tracker and the quick-note page."
+}

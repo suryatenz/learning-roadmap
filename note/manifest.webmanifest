@@ -1,0 +1,14 @@
+{
+  "name": "Quick note",
+  "short_name": "Quick note",
+  "description": "Jot a study note or attach a photo straight to the learning roadmap.",
+  "start_url": "/note",
+  "scope": "/note",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

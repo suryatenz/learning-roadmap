@@ -84,8 +84,11 @@ input,textarea,select{border:1px solid #d4d6da;border-radius:8px;padding:10px;ba
 textarea{min-height:90px;resize:vertical}
 .err{color:#b91c1c;font-size:13px;min-height:1em;margin:0}
 .ro .edit{display:none}
-.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .tabs button{border:1px solid var(--rule);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font-size:15px;font-weight:600;color:var(--mut)}
+.tabs a{display:inline-flex;align-items:center;border:1px solid var(--rule);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font-size:15px;font-weight:600;color:var(--mut);text-decoration:none}
+.att{display:inline-flex;align-items:center;border:1px solid var(--rule);background:#fff;border-radius:8px;font-size:13px;min-height:30px;padding:0 10px;margin:6px 6px 0 0;color:var(--ink);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+span.att{color:var(--mut)}
 .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .nv .lanes,.nv .main{display:none}
 #notesv{margin-top:20px;max-width:820px}
@@ -126,7 +129,7 @@ textarea{min-height:90px;resize:vertical}
    <form id="funlock" hidden><label>Edit passcode<input id="pass" type="password" autocomplete="current-password"></label><p class="err" id="perr"></p><div style="display:flex;gap:8px"><button class="btn">Unlock</button><button type="button" class="btn g" id="ucancel">Cancel</button></div></form>
   </div>
  </header>
- <nav class="tabs"><button data-view="map" aria-pressed="true">Roadmap</button><button data-view="notes" aria-pressed="false">All notes <span id="ncount"></span></button></nav>
+ <nav class="tabs"><button data-view="map" aria-pressed="true">Roadmap</button><button data-view="notes" aria-pressed="false">All notes <span id="ncount"></span></button><a href="/today">Today</a><a href="/note" class="edit">Quick note</a></nav>
  <div class="lanes" id="lanes"></div>
  <div class="main">
   <div class="flow intro" id="flow">
@@ -206,6 +209,7 @@ const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
 const fmt=d=>{if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length===3?new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const $=id=>document.getElementById(id);
+const attHtml=n=>(n.attachments||[]).map(a=>ro?'<span class="att">📎 Attachment (private)</span>':`<button class="att" data-att="${esc(a.path)}" title="${esc(a.name)}">📎 ${esc(a.name)}</button>`).join('');
 
 function renderFlow(){
  $('nodes').innerHTML=TOPICS.map((t,i)=>{const s=st(t[0]);return `<button class="node${sel===t[0]?' sel':''}" data-id="${t[0]}" data-s="${esc(s.status)}" style="animation-delay:${i*45}ms"><span class="dot">${s.status==='done'?'✓':i+1}</span><span><span class="nt">${esc(t[1])}</span><span class="meta"><span class="tag">${esc(SL[s.status]||SL.not)}</span><span>${(s.notes||[]).length} notes</span><span>${vc(t[0])[0]}/${vc(t[0])[1]} videos done</span></span></span></button>`}).join('');
@@ -227,7 +231,7 @@ function renderPanel(){
  <h3>Videos</h3><p class="vcount"><b>${vc(sel)[0]} of ${vc(sel)[1]}</b> videos done</p>
  <h3>Recommended videos</h3>${(REC[sel]||[]).length?`<ul class="list rec">${REC[sel].map((r,i)=>{const on=(s.videos||[]).some(v=>v.url===r[2]),dn=(s.videos||[]).some(v=>v.url===r[2]&&v.completedAt);return `<li><div class="b"><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a><small>${esc(r[0])}${r[3]?' · '+esc(r[3]):''}</small></div>${ro?(on?'<span class="tag" style="background:#dcf2e3;color:#15803d">Using</span>':''):`<button class="use${on?' on':''}" data-act="userec" data-i="${i}" aria-pressed="${on}">${on?'✓ Using':'Use this'}</button>`}${vdb(dn,`data-r="${i}"`)}</li>`}).join('')}</ul>`:'<p class="empty">None yet.</p>'}
  <h3>Videos I learned from (${(s.videos||[]).length})</h3>${(s.videos||[]).length?`<ul class="list">${s.videos.map(v=>{const u=safeUrl(v.url);return `<li><div class="b">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v.title||u)}</a>`:esc(v.title)}<small>${esc(v.teacher||'')}${v.teacher&&v.date?' · ':''}${esc(fmt(v.date))}${v.completedAt?' · done '+esc(fmt(v.completedAt)):''}</small></div>${vdb(!!v.completedAt,`data-v="${esc(v.id)}"`)}<button class="del edit" data-act="del" data-k="videos" data-i="${esc(v.id)}">Remove</button></li>`}).join('')}</ul>`:'<p class="empty">No videos yet.</p>'}
- <h3>Notes (${(s.notes||[]).length})</h3>${(s.notes||[]).length?`<ul class="list">${s.notes.slice().reverse().map(n=>`<li><div class="b">${esc(n.text)}<small>${esc(fmt(n.date))}${n.source?' · '+esc(n.source):''}</small></div><button class="del edit" data-act="del" data-k="notes" data-i="${esc(n.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="empty">No notes yet.</p>'}
+ <h3>Notes (${(s.notes||[]).length})</h3>${(s.notes||[]).length?`<ul class="list">${s.notes.slice().reverse().map(n=>`<li><div class="b">${esc(n.text)}<small>${esc(fmt(n.date))}${n.source?' · '+esc(n.source):''}</small>${attHtml(n)}</div><button class="del edit" data-act="del" data-k="notes" data-i="${esc(n.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="empty">No notes yet.</p>'}
  <div class="adds edit"><button class="btn" data-act="mode" data-v="note">Add note</button><button class="btn g" data-act="mode" data-v="video">Add video</button></div>
  <form id="fnote" class="edit" ${mode==='note'?'':'hidden'}><label>Note<textarea name="text" required placeholder="What I learned, and why it works"></textarea></label><label>Source<select name="source"><option>My own</option><option>From a video</option><option>From a chat with Claude</option><option>From an upload</option></select></label><p class="err"></p><div style="display:flex;gap:8px"><button class="btn">Save note</button><button type="button" class="btn g" data-act="mode" data-v="">Cancel</button></div></form>
  <form id="fvideo" class="edit" ${mode==='video'?'':'hidden'}><label>Title<input name="title" required placeholder="Window functions explained"></label><label>Link<input name="url" type="url" required placeholder="https://www.youtube.com/watch?v=…"></label><label>Teacher<input name="teacher" list="tl" placeholder="Krish Naik"></label><datalist id="tl">${Object.values(T).map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist><p class="err"></p><div style="display:flex;gap:8px"><button class="btn">Save video</button><button type="button" class="btn g" data-act="mode" data-v="">Cancel</button></div></form>`;
@@ -246,11 +250,12 @@ function renderNotes(){
  if(view!=='notes')return;
  const q=$('nq').value.trim().toLowerCase(),tf=$('nt').value;
  const list=all.filter(x=>(!tf||x.t===tf)&&(!q||String(x.n.text).toLowerCase().includes(q)));
- $('nlist').innerHTML=list.length?`<ul class="list">${list.map(x=>`<li><div class="b">${esc(x.n.text)}<small><span class="tl">${esc(ALL[x.t].title)}</span> · ${esc(fmt(x.n.date))}${x.n.source?' · '+esc(x.n.source):''}<button class="go" data-goto="${x.t}">Open topic</button></small></div><button class="del edit" data-ndel="${esc(x.n.id)}" data-t="${x.t}">Remove</button></li>`).join('')}</ul>`:`<p class="empty">${all.length?'No notes match.':'No notes yet. Add one above or inside any topic.'}</p>`;
+ $('nlist').innerHTML=list.length?`<ul class="list">${list.map(x=>`<li><div class="b">${esc(x.n.text)}<small><span class="tl">${esc(ALL[x.t].title)}</span> · ${esc(fmt(x.n.date))}${x.n.source?' · '+esc(x.n.source):''}<button class="go" data-goto="${x.t}">Open topic</button></small>${attHtml(x.n)}</div><button class="del edit" data-ndel="${esc(x.n.id)}" data-t="${x.t}">Remove</button></li>`).join('')}</ul>`:`<p class="empty">${all.length?'No notes match.':'No notes yet. Add one above or inside any topic.'}</p>`;
 }
 function setView(v){view=v;document.getElementById('app').classList.toggle('nv',v==='notes');$('notesv').hidden=v!=='notes';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));try{history.replaceState(null,'',v==='notes'?'#notes':location.pathname)}catch(e){}if(v==='notes'){pinned=false;sel=null;mode=null;select()}renderNotes();if(v==='map')renderFlow()}
 $('nq').addEventListener('input',renderNotes);$('nt').addEventListener('change',renderNotes);
 document.addEventListener('click',e=>{
+ const at=e.target.closest('[data-att]');if(at){openAtt(at.dataset.att);return}
  const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);return}
  const g=e.target.closest('[data-goto]');if(g){setView('map');pinned=false;open(g.dataset.goto,true);$('flow').scrollIntoView({behavior:'smooth'});return}
  const d=e.target.closest('[data-ndel]');if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Tap again to remove';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Remove'}},3000);return}
@@ -258,6 +263,12 @@ document.addEventListener('click',e=>{
  const u=e.target.closest('[data-act=userec]');if(u&&sel){const r=REC[sel][+u.dataset.i],s=st(sel),vids=s.videos||[];const has=vids.some(x=>x.url===r[2]);
   save(sel,{status:s.status||'not',notes:s.notes||[],videos:has?vids.filter(x=>x.url!==r[2]):[...vids,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:r[1],url:r[2],teacher:r[3]||'',date:today()}]})}
 });
+async function openAtt(path){
+ const w=window.open('','_blank');
+ try{const r=await fetch('/api/file?p='+encodeURIComponent(path),{headers:{'x-edit-key':KEY}});if(r.status===401){w&&w.close();lockUp('Unlock again to open files.');return}if(!r.ok)throw 0;
+  const u=URL.createObjectURL(await r.blob());if(w)w.location=u;else location.href=u}
+ catch(x){w&&w.close();setState('Could not open that file.')}
+}
 function render(){renderFlow();renderPanel();renderNotes();document.getElementById('app').classList.toggle('ro',ro);$('panel').classList.toggle('open',!!sel&&pinned);$('scrim').classList.toggle('open',!!sel&&pinned&&matchMedia('(max-width:860px)').matches)}
 
 let KEY='';try{KEY=localStorage.getItem('rm-key')||''}catch(e){}
@@ -267,7 +278,7 @@ function save(id,next){
  if(ro){setState('Unlock editing to save.');return false}
  const prev=S[id];S[id]=next;render();
  q[id]=(q[id]||Promise.resolve()).then(async()=>{
-  try{const r=await fetch('/api/topic',{method:'POST',headers:{'content-type':'application/json','x-edit-key':KEY},body:JSON.stringify({id,state:next})});
+  try{const r=await fetch('/api/topic',{method:'POST',headers:{'content-type':'application/json','x-edit-key':KEY},body:JSON.stringify({id,state:next,date:today(),baseNotes:((prev&&prev.notes)||[]).map(n=>n.id)})});
    if(r.status===401){lockUp('Passcode no longer works. Unlock again.');S[id]=prev;render();return}
    if(!r.ok)throw 0;setState('Saved')}
   catch(e){setState('Could not save. Check your connection and try again.');S[id]=prev;render()}
