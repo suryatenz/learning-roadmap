@@ -43,7 +43,8 @@ button{cursor:pointer}
 .spine{position:absolute;left:47px;top:22px;bottom:22px;width:2px;background:var(--rule)}
 .spine i{position:absolute;left:0;top:0;width:2px;height:0;background:repeating-linear-gradient(180deg,var(--blue) 0 8px,transparent 8px 14px);background-size:2px 14px;animation:run 1.2s linear infinite;transition:height .8s}
 @keyframes run{to{background-position:0 14px}}
-.node{position:relative;display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:12px 14px;margin:0 0 6px;color:inherit;opacity:0;transform:translateY(6px);animation:in .4s ease forwards}
+.node{position:relative;display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:12px 14px;margin:0 0 6px;color:inherit}
+.intro .node{opacity:0;transform:translateY(6px);animation:in .4s ease forwards}
 @keyframes in{to{opacity:1;transform:none}}
 .node:hover,.node.sel{background:var(--soft);border-color:var(--rule)}
 .dot{position:absolute;left:-26px;top:16px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #c9ccd1;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mut)}
@@ -83,6 +84,18 @@ input,textarea,select{border:1px solid #d4d6da;border-radius:8px;padding:10px;ba
 textarea{min-height:90px;resize:vertical}
 .err{color:#b91c1c;font-size:13px;min-height:1em;margin:0}
 .ro .edit{display:none}
+.tabs{display:flex;gap:8px;margin-top:16px}
+.tabs button{border:1px solid var(--rule);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font-size:15px;font-weight:600;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.nv .lanes,.nv .main{display:none}
+#notesv{margin-top:20px;max-width:820px}
+.nbar{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px}
+#nlist .list li{padding:14px 0}
+.tl{font-weight:600;color:var(--ink)}
+.go{border:0;background:none;color:var(--blue);font-size:13px;padding:0;min-height:0;margin-left:6px}
+.use{border:1px solid var(--rule);background:#fff;border-radius:8px;font-size:13px;min-height:32px;padding:0 10px;white-space:nowrap;color:var(--ink)}
+.use.on{border-color:var(--green);color:var(--green);font-weight:600}
+@media(max-width:600px){.nbar{grid-template-columns:minmax(0,1fr)}}
 .lock{margin-top:8px;border:1px solid var(--rule);background:#fff;border-radius:8px;min-height:36px;padding:0 12px;font-size:14px;color:var(--mut)}
 .scrim{display:none}
 @media(max-width:860px){
@@ -92,7 +105,7 @@ textarea{min-height:90px;resize:vertical}
  .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.2);z-index:4}
 }
 @media(max-width:600px){h1{font-size:28px}.lanes{grid-template-columns:minmax(0,1fr)}.flow{padding-left:52px}.spine{left:35px}.dot{left:-26px}.rails{width:18px}}
-@media(prefers-reduced-motion:reduce){.spine i,.node{animation:none;opacity:1;transform:none}.panel,.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.spine i,.intro .node{animation:none;opacity:1;transform:none}.panel,.bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -110,15 +123,23 @@ textarea{min-height:90px;resize:vertical}
    <form id="funlock" hidden><label>Edit passcode<input id="pass" type="password" autocomplete="current-password"></label><p class="err" id="perr"></p><div style="display:flex;gap:8px"><button class="btn">Unlock</button><button type="button" class="btn g" id="ucancel">Cancel</button></div></form>
   </div>
  </header>
+ <nav class="tabs"><button data-view="map" aria-pressed="true">Roadmap</button><button data-view="notes" aria-pressed="false">All notes <span id="ncount"></span></button></nav>
  <div class="lanes" id="lanes"></div>
  <div class="main">
-  <div class="flow" id="flow">
+  <div class="flow intro" id="flow">
    <div class="rails"><span style="background:var(--dsa)"></span><span style="background:var(--proj)"></span><span style="background:var(--beh)"></span></div>
    <div class="spine"><i id="run"></i></div>
    <div id="nodes"></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
  </div>
+<section id="notesv" hidden>
+  <h2>All notes</h2>
+  <p class="sub" style="margin:6px 0 14px">Every note from every topic, newest first. Notes you add here show up in the topic too.</p>
+  <div class="nbar"><input id="nq" type="search" placeholder="Search notes"><select id="nt"><option value="">All topics</option></select></div>
+  <form id="fall" class="edit"><label>Topic<select name="topic" id="fat"></select></label><label>Note<textarea name="text" required placeholder="What I learned, and why it works"></textarea></label><label>Source<select name="source"><option>My own</option><option>From a video</option><option>From a chat with Claude</option><option>From an upload</option></select></label><p class="err"></p><div><button class="btn">Save note</button></div></form>
+  <div id="nlist" style="margin-top:12px"></div>
+ </section>
 </div>
 <div class="scrim" id="scrim"></div>
 <script>
@@ -198,7 +219,7 @@ function renderPanel(){
  ${ro&&!t.lane?`<p class="sub" style="margin-top:10px">Status: ${esc(SL[s.status])}</p>`:''}
  <h3>${t.lane?'Covers':'Subtopics'}</h3><ul class="subs">${t.subs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  <h3>Teachers</h3><div class="teach">${t.teach.map(k=>`<a href="${T[k][1]}" target="_blank" rel="noopener">${esc(T[k][0])}</a>`).join('')}</div>
- <h3>Recommended videos</h3>${(REC[sel]||[]).length?`<ul class="list rec">${REC[sel].map(r=>`<li><div class="b"><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a><small>${esc(r[0])}${r[3]?' · '+esc(r[3]):''}</small></div></li>`).join('')}</ul>`:'<p class="empty">None yet.</p>'}
+ <h3>Recommended videos</h3>${(REC[sel]||[]).length?`<ul class="list rec">${REC[sel].map((r,i)=>{const on=(s.videos||[]).some(v=>v.url===r[2]);return `<li><div class="b"><a href="${esc(r[2])}" target="_blank" rel="noopener">${esc(r[1])}</a><small>${esc(r[0])}${r[3]?' · '+esc(r[3]):''}</small></div>${ro?(on?'<span class="tag" style="background:#dcf2e3;color:#15803d">Using</span>':''):`<button class="use${on?' on':''}" data-act="userec" data-i="${i}" aria-pressed="${on}">${on?'✓ Using':'Use this'}</button>`}</li>`}).join('')}</ul>`:'<p class="empty">None yet.</p>'}
  <h3>Videos I learned from (${(s.videos||[]).length})</h3>${(s.videos||[]).length?`<ul class="list">${s.videos.map(v=>{const u=safeUrl(v.url);return `<li><div class="b">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v.title||u)}</a>`:esc(v.title)}<small>${esc(v.teacher||'')}${v.teacher&&v.date?' · ':''}${esc(fmt(v.date))}</small></div><button class="del edit" data-act="del" data-k="videos" data-i="${esc(v.id)}">Remove</button></li>`}).join('')}</ul>`:'<p class="empty">No videos yet.</p>'}
  <h3>Notes (${(s.notes||[]).length})</h3>${(s.notes||[]).length?`<ul class="list">${s.notes.slice().reverse().map(n=>`<li><div class="b">${esc(n.text)}<small>${esc(fmt(n.date))}${n.source?' · '+esc(n.source):''}</small></div><button class="del edit" data-act="del" data-k="notes" data-i="${esc(n.id)}">Remove</button></li>`).join('')}</ul>`:'<p class="empty">No notes yet.</p>'}
  <div class="adds edit"><button class="btn" data-act="mode" data-v="note">Add note</button><button class="btn g" data-act="mode" data-v="video">Add video</button></div>
@@ -206,7 +227,32 @@ function renderPanel(){
  <form id="fvideo" class="edit" ${mode==='video'?'':'hidden'}><label>Title<input name="title" required placeholder="Window functions explained"></label><label>Link<input name="url" type="url" required placeholder="https://www.youtube.com/watch?v=…"></label><label>Teacher<input name="teacher" list="tl" placeholder="Krish Naik"></label><datalist id="tl">${Object.values(T).map(x=>`<option value="${esc(x[0])}">`).join('')}</datalist><p class="err"></p><div style="display:flex;gap:8px"><button class="btn">Save video</button><button type="button" class="btn g" data-act="mode" data-v="">Cancel</button></div></form>`;
  if(mode){const f=$(mode==='note'?'fnote':'fvideo');f&&f.querySelector('textarea,input').focus()}
 }
-function render(){renderFlow();renderPanel();document.getElementById('app').classList.toggle('ro',ro);$('panel').classList.toggle('open',!!sel&&pinned);$('scrim').classList.toggle('open',!!sel&&pinned&&matchMedia('(max-width:860px)').matches)}
+setTimeout(()=>$('flow').classList.remove('intro'),1500);
+function markSel(){document.querySelectorAll('.node,.lane').forEach(b=>b.classList.toggle('sel',b.dataset.id===sel))}
+function chrome(){document.getElementById('app').classList.toggle('ro',ro);$('panel').classList.toggle('open',!!sel&&pinned);$('scrim').classList.toggle('open',!!sel&&pinned&&matchMedia('(max-width:860px)').matches)}
+function select(){markSel();renderPanel();chrome()}
+let view=location.hash==='#notes'?'notes':'map';
+const allNotes=()=>{const out=[];for(const id in ALL)(st(id).notes||[]).forEach(n=>out.push({t:id,n}));return out.sort((a,b)=>(String(b.n.date).localeCompare(String(a.n.date)))||String(b.n.id).localeCompare(String(a.n.id)))};
+const tOpts=()=>[...TOPICS.map(t=>[t[0],t[1]]),...LANES.map(l=>[l[0],l[1]])].map(o=>`<option value="${o[0]}">${esc(o[1])}</option>`).join('');
+$('nt').innerHTML='<option value="">All topics</option>'+tOpts();$('fat').innerHTML=tOpts();
+function renderNotes(){
+ const all=allNotes();$('ncount').textContent='('+all.length+')';
+ if(view!=='notes')return;
+ const q=$('nq').value.trim().toLowerCase(),tf=$('nt').value;
+ const list=all.filter(x=>(!tf||x.t===tf)&&(!q||String(x.n.text).toLowerCase().includes(q)));
+ $('nlist').innerHTML=list.length?`<ul class="list">${list.map(x=>`<li><div class="b">${esc(x.n.text)}<small><span class="tl">${esc(ALL[x.t].title)}</span> · ${esc(fmt(x.n.date))}${x.n.source?' · '+esc(x.n.source):''}<button class="go" data-goto="${x.t}">Open topic</button></small></div><button class="del edit" data-ndel="${esc(x.n.id)}" data-t="${x.t}">Remove</button></li>`).join('')}</ul>`:`<p class="empty">${all.length?'No notes match.':'No notes yet. Add one above or inside any topic.'}</p>`;
+}
+function setView(v){view=v;document.getElementById('app').classList.toggle('nv',v==='notes');$('notesv').hidden=v!=='notes';document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));try{history.replaceState(null,'',v==='notes'?'#notes':location.pathname)}catch(e){}if(v==='notes'){pinned=false;sel=null;mode=null;select()}renderNotes();if(v==='map')renderFlow()}
+$('nq').addEventListener('input',renderNotes);$('nt').addEventListener('change',renderNotes);
+document.addEventListener('click',e=>{
+ const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);return}
+ const g=e.target.closest('[data-goto]');if(g){setView('map');pinned=false;open(g.dataset.goto,true);$('flow').scrollIntoView({behavior:'smooth'});return}
+ const d=e.target.closest('[data-ndel]');if(d){if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Tap again to remove';setTimeout(()=>{if(d.isConnected){d.classList.remove('sure');d.textContent='Remove'}},3000);return}
+  const t=d.dataset.t,s=st(t);save(t,{status:s.status||'not',videos:s.videos||[],notes:(s.notes||[]).filter(n=>n.id!==d.dataset.ndel)});return}
+ const u=e.target.closest('[data-act=userec]');if(u&&sel){const r=REC[sel][+u.dataset.i],s=st(sel),vids=s.videos||[];const has=vids.some(x=>x.url===r[2]);
+  save(sel,{status:s.status||'not',notes:s.notes||[],videos:has?vids.filter(x=>x.url!==r[2]):[...vids,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:r[1],url:r[2],teacher:r[3]||'',date:today()}]})}
+});
+function render(){renderFlow();renderPanel();renderNotes();document.getElementById('app').classList.toggle('ro',ro);$('panel').classList.toggle('open',!!sel&&pinned);$('scrim').classList.toggle('open',!!sel&&pinned&&matchMedia('(max-width:860px)').matches)}
 
 let KEY='';try{KEY=localStorage.getItem('rm-key')||''}catch(e){}
 ro=!KEY;
@@ -224,16 +270,16 @@ function save(id,next){
 function lockUp(msg){KEY='';ro=true;setTimeout(()=>syncLock());try{localStorage.removeItem('rm-key')}catch(e){}setState(msg);render()}
 function setState(t){$('state').textContent=t}
 
-function open(id,pin){if(sel===id&&pinned&&!pin)return;if(pinned&&!pin)return;if(sel!==id)mode=null;sel=id;if(pin)pinned=true;render()}
+function open(id,pin){if(pinned&&!pin)return;if(sel===id&&(!pin||pinned))return;if(sel!==id)mode=null;sel=id;if(pin)pinned=true;select()}
 let ht=null;
-document.addEventListener('mouseover',e=>{const b=e.target.closest('.node,.lane');if(!b||pinned||matchMedia('(hover:none)').matches)return;clearTimeout(ht);ht=setTimeout(()=>open(b.dataset.id,false),120)});
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.node,.lane');if(!b||pinned||matchMedia('(hover:none)').matches)return;clearTimeout(ht);if(b.dataset.id===sel)return;ht=setTimeout(()=>open(b.dataset.id,false),200)});
 document.addEventListener('click',e=>{
- const b=e.target.closest('.node,.lane');if(b){if(sel===b.dataset.id&&pinned){pinned=false;sel=null;mode=null;render()}else{pinned=false;open(b.dataset.id,true)}return}
- if(e.target.id==='scrim'){pinned=false;sel=null;mode=null;render();return}
+ const b=e.target.closest('.node,.lane');if(b){if(sel===b.dataset.id&&pinned){pinned=false;sel=null;mode=null;select()}else{pinned=false;open(b.dataset.id,true)}return}
+ if(e.target.id==='scrim'){pinned=false;sel=null;mode=null;select();return}
  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,s=st(sel);
- if(act==='close'){pinned=false;sel=null;mode=null;render()}
+ if(act==='close'){pinned=false;sel=null;mode=null;select()}
  else if(act==='status')save(sel,{...s,status:a.dataset.v,notes:s.notes||[],videos:s.videos||[]});
- else if(act==='mode'){mode=a.dataset.v||null;pinned=true;renderPanel()}
+ else if(act==='mode'){mode=a.dataset.v||null;pinned=true;renderPanel();chrome()}
  else if(act==='del'){if(!a.classList.contains('sure')){a.classList.add('sure');a.textContent='Tap again to remove';setTimeout(()=>{if(a.isConnected){a.classList.remove('sure');a.textContent='Remove'}},3000);return}
   const k=a.dataset.k;save(sel,{...s,notes:s.notes||[],videos:s.videos||[],[k]:(s[k]||[]).filter(x=>x.id!==a.dataset.i)})}
 });
@@ -244,15 +290,17 @@ document.addEventListener('submit',async e=>{
    if(r.ok){KEY=k;ro=false;try{localStorage.setItem('rm-key',k)}catch(x){}$('funlock').hidden=true;$('pass').value='';setState('Editing unlocked');syncLock();render()}else $('perr').textContent='Wrong passcode.'}
   catch(x){$('perr').textContent='Could not check right now.'}return}const f=e.target,fd=new FormData(f),s=st(sel),err=f.querySelector('.err');const nid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const base={status:s.status||'not',notes:s.notes||[],videos:s.videos||[]};
- if(f.id==='fnote'){const text=String(fd.get('text')||'').trim();if(!text){err.textContent='Write something first.';return}
+ if(f.id==='fall'){const t=String(fd.get('topic')||''),text=String(fd.get('text')||'').trim();if(!ALL[t]){err.textContent='Pick a topic.';return}if(!text){err.textContent='Write something first.';return}
+  const ts=st(t);if(save(t,{status:ts.status||'not',videos:ts.videos||[],notes:[...(ts.notes||[]),{id:nid,text,source:fd.get('source'),date:today()}]})!==false){f.reset();err.textContent=''}}
+ else if(f.id==='fnote'){const text=String(fd.get('text')||'').trim();if(!text){err.textContent='Write something first.';return}
   mode=null;save(sel,{...base,notes:[...base.notes,{id:nid,text,source:fd.get('source'),date:today()}]})}
  else{const url=String(fd.get('url')||'').trim();if(!safeUrl(url)){err.textContent='Use a full link that starts with https://';return}
   mode=null;save(sel,{...base,videos:[...base.videos,{id:nid,title:String(fd.get('title')||'').trim(),url,teacher:String(fd.get('teacher')||'').trim(),date:today()}]})}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){pinned=false;sel=null;mode=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){pinned=false;sel=null;mode=null;select()}});
 window.addEventListener('resize',()=>renderFlow());
 
-render();
+render();setView(view);
 function apply(d){const t=(d&&d.topics)||{};for(const id in t){const v=t[id];if(v&&ALL[id])S[id]={status:SL[v.status]?v.status:'not',notes:Array.isArray(v.notes)?v.notes:[],videos:Array.isArray(v.videos)?v.videos:[]}}}
 async function pull(first){
  try{const r=await fetch('/api/data',{cache:'no-store'});if(!r.ok)throw 0;apply(await r.json());loaded=true;if(first)setState(ro?'View only':'Editing unlocked');if(mode)renderFlow();else render()}
