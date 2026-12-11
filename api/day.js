@@ -1,11 +1,11 @@
 // POST /api/day: edit one day of the daily tracker. Needs x-edit-key.
 // Body: { date, summary?, addProblem?: {title,url,platform,level}, delProblem?: id }
-import { load, save, ok, str, https, isDate, newId } from './_store.js';
+import { load, save, auth, str, https, isDate, newId } from './_store.js';
 const LEVELS = ['Easy', 'Medium', 'Hard', ''];
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
-  if (!ok(req.headers['x-edit-key'])) return res.status(401).json({ error: 'Wrong passcode' });
+  if (!(await auth(req, res))) return;
   const b = req.body || {};
   if (!isDate(b.date)) return res.status(400).json({ error: 'Bad date' });
   try {

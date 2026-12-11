@@ -2,12 +2,12 @@
 // POST /api/file  raw file body, headers x-edit-key, x-file-name, content-type  -> {id,name,type,size,path}
 // GET  /api/file?p=files/...  header x-edit-key  -> the file (never public)
 import { get, put } from '@vercel/blob';
-import { ok, str, newId } from './_store.js';
+import { auth, str, newId } from './_store.js';
 const MAX = 4.3 * 1024 * 1024; // Vercel functions accept bodies up to about 4.5 MB
 const TYPES = /^(image\/(png|jpe?g|gif|webp|heic|heif)|application\/pdf|text\/plain|text\/markdown|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|presentationml\.presentation))$/;
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!ok(req.headers['x-edit-key'])) return res.status(401).json({ error: 'Wrong passcode' });
+  if (!(await auth(req, res))) return;
   if (req.method === 'GET') {
     const p = String(req.query?.p || new URL(req.url, 'http://x').searchParams.get('p') || '');
     if (!/^files\/[\w./-]+$/.test(p) || p.includes('..')) return res.status(400).json({ error: 'Bad path' });

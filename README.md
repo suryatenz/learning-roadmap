@@ -4,7 +4,7 @@ A plain, white learning roadmap for data and AI job prep: 12 topics in order, wi
 
 ## Stack
 - `index.html`: the whole front end (vanilla JS, no build step)
-- `api/data.js`: `GET /api/data` returns all saved progress (read-only, public)
+- `api/data.js`: `GET /api/data` returns all saved progress (read-only, public). Without the passcode, attachment names and paths are left out.
 - `api/topic.js`: `POST /api/topic` saves one topic; needs the `x-edit-key` header to match `EDIT_KEY`. Logs status changes to `log` for the tracker.
 - `api/note.js`: `POST /api/note` appends one note to a topic (quick-note page)
 - `api/day.js`: `POST /api/day` sets a day's summary or adds/removes a solved problem
@@ -12,6 +12,8 @@ A plain, white learning roadmap for data and AI job prep: 12 topics in order, wi
 - `today/index.html`: `/today`, the daily tracker (streak, calendar, per-day summary, videos, notes, topic moves, problems). Read-only without the passcode, so it can be shared.
 - `note/index.html`: `/note`, a phone-friendly quick note page with attachments; can be added to the home screen.
 - `data/summaries.json`: daily summaries Claude writes from chats (date → text). Shown on `/today` unless a summary was written on the page.
+- `js/`: each page's script (kept out of the HTML so the Content-Security-Policy can block injected scripts)
+- `vercel.json`: security headers (CSP, no framing, nosniff, referrer and permissions policy)
 - Storage: one private Vercel Blob file, `roadmap.json`, plus private attachment files under `files/`
 
 ## Deploy on Vercel
@@ -23,3 +25,10 @@ A plain, white learning roadmap for data and AI job prep: 12 topics in order, wi
 ## Data shape
 `{ topics: { <id>: { status: "not"|"prog"|"done", notes: [{id,text,source,date,attachments?:[{id,name,type,size,path}]}], videos: [{id,title,url,teacher,date,completedAt?}], updatedAt } }, days: { <YYYY-MM-DD>: { summary?, problems: [{id,title,url,platform,level}] } }, log: [{date,id,from,to,at}] }`
 Topic ids: py, sql, pandas, stats, bi, ml, deploy, dl, llm, rag, agents, cloud, dsa, proj, beh.
+
+## Security
+- Every write and every file read needs the `x-edit-key` passcode. It is compared in constant time (both sides hashed first).
+- Wrong guesses wait 1.5 s, and 8 wrong guesses from one address in 15 minutes block it for the rest of that window (per server instance). The real protection is a long `EDIT_KEY`: use 20+ random characters. The pages warn after unlocking if it is under 16.
+- Attachment paths on saved notes can only be set by the quick-note upload flow; `/api/topic` keeps them from the stored copy, never from the browser.
+- Uploads: images, PDF, text, Word, PowerPoint only, up to ~4 MB, stored privately with a sanitized name; served back with `nosniff` and a sandboxed CSP.
+- All note, video and problem text is HTML-escaped when shown, and the CSP only allows this site's own scripts.

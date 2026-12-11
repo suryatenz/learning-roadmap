@@ -11,10 +11,51 @@ export async function load() {
 export async function save(data) {
   await put(PATH, JSON.stringify(data), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
 }
-// Passcode check shared by every write endpoint.
+// Passcode check shared by every endpoint.
+// Both sides are hashed first, so the compare takes the same time whatever the guess and leaks nothing, not even the length.
+const digest = v => crypto.createHash('sha256').update(String(v)).digest();
 export const ok = k => {
-  const a = Buffer.from(String(k || '')), b = Buffer.from(String(process.env.EDIT_KEY || ''));
-  return b.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+  const key = String(process.env.EDIT_KEY || ''), guess = String(k || '');
+  if (!key || !guess || guess.length > 256) return false;
+  return crypto.timingSafeEqual(digest(guess), digest(key));
+};
+// Brute-force brake: every wrong guess waits 1.5 s, and an address with 8 wrong guesses in 15 minutes is blocked
+// for the rest of that window. The counter lives in memory, so it is per server instance (a speed bump, not a wall);
+// the real protection is a long passcode.
+const FAILS = new Map(), WINDOW = 15 * 60 * 1000, MAX_FAILS = 8;
+const ipOf = req => String(req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0] || 'unknown').trim().slice(0, 64);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const blocked = ip => { const f = FAILS.get(ip); if (f && Date.now() - f.t > WINDOW) { FAILS.delete(ip); return false; } return !!f && f.n >= MAX_FAILS; };
+const fail = ip => {
+  const f = FAILS.get(ip), now = Date.now();
+  FAILS.set(ip, f && now - f.t <= WINDOW ? { n: f.n + 1, t: f.t } : { n: 1, t: now });
+  if (FAILS.size > 5000) for (const [k, v] of FAILS) if (now - v.t > WINDOW) FAILS.delete(k);
+};
+// Returns 'ok', 'wrong' or 'blocked'. A missing passcode is 'wrong' but is not counted as a guess.
+export async function checkKey(req) {
+  const ip = ipOf(req), k = req.headers['x-edit-key'];
+  if (blocked(ip)) return 'blocked';
+  if (ok(k)) { FAILS.delete(ip); return 'ok'; }
+  if (k) { fail(ip); await sleep(1500); }
+  return 'wrong';
+}
+// For write endpoints: sends the error and returns false when the passcode is not right.
+export async function auth(req, res) {
+  const r = await checkKey(req);
+  if (r === 'ok') return true;
+  if (r === 'blocked') res.status(429).json({ error: 'Too many wrong passcodes. Try again in 15 minutes.' });
+  else res.status(401).json({ error: 'Wrong passcode' });
+  return false;
+}
+// True when EDIT_KEY is too short to be safe; the pages show a warning after unlocking.
+export const weakKey = () => String(process.env.EDIT_KEY || '').length < 16;
+// What the public (no passcode) sees: everything except attachment names and storage paths.
+export const publicView = data => {
+  const topics = {};
+  for (const [id, t] of Object.entries(data.topics || {})) {
+    topics[id] = { ...t, notes: (Array.isArray(t?.notes) ? t.notes : []).map(n => n?.attachments ? { ...n, attachments: n.attachments.map(a => ({ id: a?.id, type: a?.type })) } : n) };
+  }
+  return { ...data, topics };
 };
 export const str = (v, n) => String(v ?? '').slice(0, n);
 export const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v));

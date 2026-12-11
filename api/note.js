@@ -1,9 +1,9 @@
 // POST /api/note: append one note to a topic (used by the quick-note page). Needs x-edit-key.
-import { load, save, IDS, ok, str, dayOf, newId, cleanNote } from './_store.js';
+import { load, save, IDS, auth, str, dayOf, newId, cleanNote } from './_store.js';
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
-  if (!ok(req.headers['x-edit-key'])) return res.status(401).json({ error: 'Wrong passcode' });
+  if (!(await auth(req, res))) return;
   const b = req.body || {};
   if (!IDS.includes(b.topic)) return res.status(400).json({ error: 'Unknown topic' });
   const note = cleanNote({ id: newId(), text: str(b.text, 8000).trim(), source: str(b.source || 'Quick note', 60), date: dayOf(b.date), attachments: b.attachments });
