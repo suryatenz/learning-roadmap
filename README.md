@@ -11,6 +11,7 @@ A plain, white learning roadmap for data and AI job prep: 12 topics in order, wi
 - `api/file.js`: `POST` uploads a private attachment (up to ~4 MB), `GET ?p=files/...` returns it. Both need `x-edit-key`.
 - `today/index.html`: `/today`, the daily tracker (streak, calendar, per-day summary, videos, notes, topic moves, problems). Read-only without the passcode, so it can be shared.
 - `note/index.html`: `/note`, a phone-friendly quick note page with attachments; can be added to the home screen.
+- `sql-test/index.html` + `js/sqltest.js`: `/sql-test`, the SQL level test (5 levels, MCQ + Q&A). SQL runs in the browser with sql.js (SQLite in WebAssembly, `vendor/`) on sample tables; answers stay in the browser's localStorage. Claude writes grading to `data/tests/sql-results.json`, and the page can add the gaps as SQL notes via `/api/note`.
 - `data/summaries.json`: daily summaries Claude writes from chats (date → text). Shown on `/today` unless a summary was written on the page.
 - `js/`: each page's script (kept out of the HTML so the Content-Security-Policy can block injected scripts)
 - `vercel.json`: security headers (CSP, no framing, nosniff, referrer and permissions policy)
@@ -31,4 +32,4 @@ Topic ids: py, sql, pandas, stats, bi, ml, deploy, dl, llm, rag, agents, cloud, 
 - Wrong guesses wait 1.5 s, and 8 wrong guesses from one address in 15 minutes block it for the rest of that window (per server instance). The real protection is a long `EDIT_KEY`: use 20+ random characters. The pages warn after unlocking if it is under 16.
 - Attachment paths on saved notes can only be set by the quick-note upload flow; `/api/topic` keeps them from the stored copy, never from the browser.
 - Uploads: images, PDF, text, Word, PowerPoint only, up to ~4 MB, stored privately with a sanitized name; served back with `nosniff` and a sandboxed CSP.
-- All note, video and problem text is HTML-escaped when shown, and the CSP only allows this site's own scripts.
+- All note, video and problem text is HTML-escaped when shown, and the CSP only allows this site's own scripts (plus `wasm-unsafe-eval` so the SQL test's WebAssembly engine can start).
