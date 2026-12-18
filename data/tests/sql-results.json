@@ -1,1 +1,20 @@
-{}
+{
+  "gradedAt": "2026-12-18",
+  "level": 1,
+  "levelName": "Basics (start here)",
+  "summary": "Level 1 score: 2.5 out of 5, so we start at Level 1. You know the NULL trap and DELETE vs TRUNCATE vs DROP well. The gaps are the order SQL runs in, sorting, and CASE. Learn those, retake Level 1, then go on to Level 2.",
+  "perQ": {
+    "q1": { "verdict": "wrong", "note": "SQL runs FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. Aliases are made in SELECT, so WHERE (which runs before) can't see them, but ORDER BY (which runs after) can." },
+    "q2": { "verdict": "right", "note": "Right query. Sharper why: any comparison with NULL gives UNKNOWN, not TRUE, so referee_id != 2 drops the NULL rows. That's why you add OR referee_id IS NULL." },
+    "q3": { "verdict": "partial", "note": "Filter is right and the brackets are correct. Missing ORDER BY salary DESC for 'highest first'. Tip: dept_id IN (1, 2) is cleaner than two ORs." },
+    "q4": { "verdict": "wrong", "note": "Not finished. Pattern: SELECT name, price, CASE WHEN price < 20 THEN 'budget' WHEN price <= 100 THEN 'mid' ELSE 'premium' END AS label FROM products;" },
+    "q5": { "verdict": "right", "note": "Correct, with a good explanation. Extra point for interviews: TRUNCATE also resets identity counters and usually can't be filtered with WHERE." }
+  },
+  "gaps": [
+    "Order SQL runs in: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. This is why WHERE can't use a SELECT alias but ORDER BY can.",
+    "Always add ORDER BY when the question says highest, lowest, first or top (ORDER BY salary DESC).",
+    "CASE WHEN … THEN … ELSE … END AS name: make a new column from conditions. Conditions are checked top to bottom.",
+    "NULL logic: comparing with NULL gives UNKNOWN, so = and != skip NULL rows. Use IS NULL / IS NOT NULL.",
+    "Use IN (1, 2) instead of chained ORs on the same column."
+  ]
+}
