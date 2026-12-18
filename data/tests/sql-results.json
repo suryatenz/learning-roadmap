@@ -2,7 +2,7 @@
   "gradedAt": "2026-12-18",
   "level": 1,
   "levelName": "Basics (start here)",
-  "summary": "First try at Level 1: 2.5 out of 5, so we start at Level 1. Q3 is now fixed (3 of 5 after retries). You know the NULL trap and DELETE vs TRUNCATE vs DROP well. Still to learn: the order SQL runs in and CASE. Then retake Level 1 and go on to Level 2.",
+  "summary": "First try at Level 1: 2.5 out of 5, so we start at Level 1. Q3 and Q4 are now fixed (4 of 5 after retries). You know the NULL trap, CASE and DELETE vs TRUNCATE vs DROP. Still to learn: the order SQL runs in (Q1). Then go on to Level 2.",
   "perQ": {
     "q1": {
       "verdict": "wrong",
@@ -17,8 +17,8 @@
       "note": "Fixed on retry (first try was half right, missing ORDER BY). Cleaner way: SELECT name, salary FROM employees WHERE dept_id IN (1, 2) AND salary > 70000 ORDER BY salary DESC; Without hardcoded ids, join on names: SELECT e.name, e.salary FROM employees e JOIN departments d ON d.id = e.dept_id WHERE d.name IN ('Engineering', 'Sales') AND e.salary > 70000 ORDER BY e.salary DESC;"
     },
     "q4": {
-      "verdict": "wrong",
-      "note": "Not finished. Pattern: SELECT name, price, CASE WHEN price < 20 THEN 'budget' WHEN price <= 100 THEN 'mid' ELSE 'premium' END AS label FROM products;"
+      "verdict": "right",
+      "note": "Fixed on retry. Boundaries match the question (< 20, 20 to 100, over 100). Good catch on NULL: without that first WHEN, a NULL price fails every test and falls to ELSE, so it would be labelled premium. Use a label like 'unknown' rather than the text 'NULL', which looks like a real NULL. Small typo: 'premium'."
     },
     "q5": {
       "verdict": "right",
