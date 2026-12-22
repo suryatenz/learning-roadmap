@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111;--mut:#6b6f76;--rule:#e6e7ea;--soft:#f6f7f8;--blue:#1d4ed8;--green:#15803d;--gbg:#dcf2e3;--red:#b91c1c;--rbg:#fde8e8;--amber:#a16207;--abg:#fef3c7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.2;margin:36px 0 4px}
+h3{font-size:17px;margin:0}
+a{color:var(--blue)}
+button,input,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+code,textarea.sql,pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px}
+.wrap{max-width:900px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+.top{border-bottom:1px solid var(--rule);padding-bottom:20px}
+.sub{color:var(--mut);margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tabs a{display:inline-flex;align-items:center;border:1px solid var(--rule);background:#fff;border-radius:99px;min-height:40px;padding:0 16px;font-size:15px;font-weight:600;color:var(--mut);text-decoration:none}
+.tabs a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+.box{border:1px solid var(--rule);border-radius:14px;padding:18px 20px;margin-top:20px}
+.box ul{margin:6px 0 0;padding-left:20px}
+.lvl-sub{color:var(--mut);margin:0 0 8px;font-size:15px}
+.q{border:1px solid var(--rule);border-radius:14px;padding:18px 20px;margin-top:14px}
+.qh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.num{font-weight:700;color:var(--mut)}
+.tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--mut)}
+.prompt{margin:8px 0 0;white-space:pre-wrap}
+.src{font-size:13px;color:var(--mut);margin-top:6px}
+.opts{display:grid;gap:6px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:start;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer}
+.opt input{margin-top:5px;width:auto}
+.opt.right{border-color:var(--green);background:var(--gbg)}
+.opt.wrong{border-color:var(--red);background:var(--rbg)}
+.fb{font-size:14px;font-weight:600;margin:6px 0 0;min-height:1em}
+.fb.ok{color:var(--green)}.fb.no{color:var(--red)}
+label.l{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+textarea{width:100%;border:1px solid #d4d6da;border-radius:8px;padding:10px;background:#fff;color:var(--ink);resize:vertical}
+textarea.sql{min-height:120px;background:#fbfbfc;tab-size:2}
+textarea.txt{min-height:80px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;min-height:40px;padding:0 16px;font-weight:600;font-size:15px}
+.btn.g{background:#fff;color:var(--ink);border-color:var(--rule)}
+.hint{font-size:13px;color:var(--mut)}
+.out{margin-top:10px;overflow:auto;max-height:340px;border:1px solid var(--rule);border-radius:10px}
+.out:empty{display:none}
+.out table{border-collapse:collapse;font-size:13px;font-family:'JetBrains Mono',ui-monospace,monospace;width:max-content;min-width:100%}
+.out th,.out td{border-bottom:1px solid var(--rule);padding:5px 10px;text-align:left;white-space:nowrap}
+.out th{background:var(--soft);position:sticky;top:0}
+.out .null{color:#a0a4ab;font-style:italic}
+.out .msg{padding:10px 12px;font-size:14px;margin:0}
+.out .err{color:var(--red)}
+.tables{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.grade{margin-top:12px;border-radius:10px;padding:10px 12px;font-size:15px}
+.grade.right{background:var(--gbg)}.grade.partial{background:var(--abg)}.grade.wrong{background:var(--rbg)}
+.grade b{display:block;font-size:13px}
+.res{border:2px solid var(--ink)}
+.gaps{list-style:none;padding:0;margin:8px 0 0}
+.gaps li{border-top:1px solid var(--rule);padding:8px 0}
+.gaps li:first-child{border-top:0}
+.state{font-size:14px;color:var(--mut);min-height:1.2em;margin:6px 0 0}
+.sticky{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--rule);padding:12px 0;margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:600px){h1{font-size:28px}}
+.tbl{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;text-align:left;background:#fff;color:var(--ink)}
+.tbl b{display:block;font-size:14px}.tbl span{font-size:12px;color:var(--mut);font-family:'JetBrains Mono',ui-monospace,monospace}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+#ed{min-height:200px}
+.saved{list-style:none;margin:8px 0 0;padding:0}.saved li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--rule);padding:8px 0}.saved li:first-child{border-top:0}.saved .nm{flex:1;text-align:left;border:0;background:none;color:var(--blue);padding:0;font-weight:600}
+.del{border:0;background:none;color:var(--mut);font-size:13px}
+input.name{border:1px solid #d4d6da;border-radius:8px;padding:8px 10px;flex:1;min-width:180px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <h1>SQL practice</h1>
+  <p class="sub">A free space to try any query. Nothing here is graded.</p>
+  <nav class="tabs"><a href="/">Roadmap</a><a href="/today">Today</a><a href="/sql-test">SQL test</a><a href="/sql-practice" aria-current="page">SQL practice</a></nav>
+ </header>
+
+ <section class="box">
+  <h3>1. Write a query</h3>
+  <textarea id="ed" class="sql" spellcheck="false" placeholder="SELECT * FROM employees;"></textarea>
+  <div class="bar"><button class="btn" id="run" type="button">Run</button><span class="hint">Ctrl/Cmd + Enter also runs. Every run starts from fresh tables.</span></div>
+  <div class="out" id="out"></div>
+ </section>
+
+ <section class="box">
+  <h3>2. Tables you can use</h3>
+  <p class="hint" style="margin:4px 0 0">Tap a table to see all its rows. Column names are under each name.</p>
+  <div class="tgrid" id="tables"></div>
+ </section>
+
+ <section class="box">
+  <h3>3. Save what you learned</h3>
+  <p class="hint" style="margin:4px 0 0">Give the query in the box a name, like "GROUP BY + COUNT". Saved in this browser.</p>
+  <div class="bar"><input class="name" id="name" placeholder="Name this query"><button class="btn g" id="save" type="button">Save query</button></div>
+  <ul class="saved" id="saved"></ul>
+ </section>
+</div>
+<script src="/vendor/sql-wasm.js"></script>
+<script src="/js/sqldata.js"></script>
+<script src="/js/sqlpractice.js"></script>
+</body>
+</html>

@@ -12,6 +12,7 @@ A plain, white learning roadmap for data and AI job prep: 12 topics in order, wi
 - `today/index.html`: `/today`, the daily tracker (streak, calendar, per-day summary, videos, notes, topic moves, problems). Read-only without the passcode, so it can be shared.
 - `note/index.html`: `/note`, a phone-friendly quick note page with attachments; can be added to the home screen.
 - `sql-test/index.html` + `js/sqltest.js`: `/sql-test`, the SQL level test (5 levels, MCQ + Q&A). SQL runs in the browser with sql.js (SQLite in WebAssembly, `vendor/`) on sample tables; answers stay in the browser's localStorage. Claude writes grading to `data/tests/sql-results.json`, and the page can add the gaps as SQL notes via `/api/note`.
+- `sql-practice/index.html` + `js/sqlpractice.js`: `/sql-practice`, a free SQL scratch space on the same sample tables (`js/sqldata.js`), with saved queries in localStorage.
 - `data/summaries.json`: daily summaries Claude writes from chats (date → text). Shown on `/today` unless a summary was written on the page.
 - `js/`: each page's script (kept out of the HTML so the Content-Security-Policy can block injected scripts)
 - `vercel.json`: security headers (CSP, no framing, nosniff, referrer and permissions policy)
